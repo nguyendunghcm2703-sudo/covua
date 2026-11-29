@@ -44,6 +44,7 @@
 
     <button id="btnInvite" type="button" class="online-only">Mời bạn</button>
     <button id="btnDraw" type="button" class="online-only">Xin hòa</button>
+    <button id="btnChat" type="button" class="online-only">💬 Nhắn</button>
     <button id="btnResign" type="button" class="online-only">Xin thua</button>
     <button id="btnLeave" type="button" class="online-only">Rời phòng</button>
 
@@ -87,12 +88,17 @@
     <button id="fsHelpOk" type="button" class="primary">Đã hiểu</button>
   </div>
 
+  <div id="chatPanel" class="card" hidden>
+    <div id="chatList"></div>
+  </div>
+  <div id="chatBubble" role="status" hidden></div>
+  <div id="busyChip" hidden>Đối thủ đang bận</div>
   <div id="toast" role="status" hidden></div>
 
   <div id="gate" hidden>
     <div class="panel">
       <h1>Chơi với bạn ở xa</h1>
-      <p class="sub">Đây là phần chơi riêng cá nhân nội bộ. Vui lòng không chia sẻ. Nhập mã nội bộ.</p>
+      <p class="sub">Đây là phần chơi riêng cá nhân nội bộ. Vui lòng nhập mã để tiếp tục.</p>
       <input id="gateInput" type="password" placeholder="Mã truy cập" maxlength="128" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div id="gateErr" role="alert"></div>
       <div class="row">

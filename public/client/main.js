@@ -4,7 +4,7 @@
 import { createGame, legalMoves, applyMove, getResult, isInCheck, fromUCI, rowOf, colOf } from '../shared/chess.js';
 import { createBestView } from './views.js';
 import { capturedFromHistory } from './tray.js';
-import { playClack, unlockAudio, setSoundEnabled } from './sound.js';
+import { playClack, unlockAudio, setSoundEnabled, playPing } from './sound.js';
 import { connect } from './net.js';
 import { think as aiThink, cancel as aiCancel } from './ai.js';
 
@@ -178,6 +178,59 @@ function setUrlRoom(code) {
   } catch (e) {
     /* bỏ qua */
   }
+}
+
+// ---------- câu nhắn nhanh (chơi từ xa) ----------
+const PHRASES = [
+  'Xin chờ tôi một chút',
+  'Tôi xin phép bận một chút, sẽ quay lại ngay',
+  'Tôi đã quay lại',
+  'Mạng tôi đang yếu, xin chờ tôi một chút',
+  'Xin hòa ván này được không?',
+  'Mời chơi thêm một ván nữa?',
+  'Nước đi hay quá!',
+];
+const BUSY_PHRASES = new Set([0, 1, 3]);
+let bubbleTimer = null;
+
+function hideBusy() {
+  $('busyChip').hidden = true;
+}
+
+function resetChat() {
+  clearTimeout(bubbleTimer);
+  $('chatBubble').hidden = true;
+  $('chatPanel').hidden = true;
+  hideBusy();
+}
+
+function onChat(m) {
+  if (!isSeated() || m.by === mySide) return; // chỉ hiện câu của đối thủ
+  if (!Number.isInteger(m.k) || !PHRASES[m.k]) return;
+  const b = $('chatBubble');
+  b.textContent = `${sideName(m.by)}: ${PHRASES[m.k]}`;
+  b.hidden = false;
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => {
+    b.hidden = true;
+  }, 6000);
+  if (sound) playPing();
+  if (BUSY_PHRASES.has(m.k)) $('busyChip').hidden = false;
+  else if (m.k === 2) hideBusy();
+}
+
+function buildChatPanel() {
+  const list = $('chatList');
+  PHRASES.forEach((text, k) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = text;
+    btn.addEventListener('click', () => {
+      $('chatPanel').hidden = true;
+      if (net && isSeated()) net.send({ t: 'chat', k });
+    });
+    list.append(btn);
+  });
 }
 
 function toast(text, ms = 2600) {
@@ -566,6 +619,7 @@ function onTap(clientX, clientY) {
 
 // ---------- online: nhận tin từ server ----------
 const ERRORS = {
+  too_fast: 'Bạn nhắn nhanh quá, chờ một chút',
   waiting: 'Chưa có đối thủ trong phòng',
   not_your_turn: 'Chưa đến lượt bạn',
   illegal: 'Nước đi không hợp lệ',
@@ -686,7 +740,11 @@ function onNetMessage(m) {
     case 'state':
       loadSnapshot(m);
       break;
+    case 'chat':
+      onChat(m);
+      break;
     case 'move':
+      hideBusy(); // đối thủ đã đi tiếp nghĩa là không còn bận
       queue.push({ kind: 'move', n: m.n, from: m.from, to: m.to, promo: m.promo, over: m.over });
       pump();
       break;
@@ -763,6 +821,7 @@ function startOnline(code, want) {
 function leaveRoom(toLocal = true) {
   if (net) net.close();
   net = null;
+  resetChat();
   roomCode = null;
   connStatus = 'closed';
   if (toLocal) {
@@ -881,6 +940,11 @@ $('btnAuto').addEventListener('click', () => {
 $('btnInvite').addEventListener('click', invite);
 $('btnDraw').addEventListener('click', () => {
   if (net) net.send({ t: 'draw_offer' });
+});
+buildChatPanel();
+$('btnChat').addEventListener('click', () => {
+  if (isSeated()) $('chatPanel').hidden = !$('chatPanel').hidden;
+  else toast('Chỉ người chơi mới nhắn được');
 });
 $('btnResign').addEventListener('click', () => {
   if (net && window.confirm('Bạn chắc chắn muốn xin thua?')) net.send({ t: 'resign' });

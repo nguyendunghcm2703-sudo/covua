@@ -92,3 +92,13 @@ export function playClack(capture = false) {
   burst(c, t + 0.05, { type: 'bandpass', freq: 2400, q: 1, dur: 0.025, gain: 0.45 });
   tone(c, t + 0.05, { type: 'sine', f0: 420, f1: 180, dur: 0.05, gain: 0.35 });
 }
+
+// Tiếng "ting" nhẹ khi đối thủ gửi câu nhắn.
+export function playPing() {
+  if (!enabled) return;
+  const c = ensure();
+  if (!c) return;
+  const t = c.currentTime + 0.005;
+  tone(c, t, { type: 'sine', f0: 880, f1: 880, dur: 0.18, gain: 0.35 });
+  tone(c, t + 0.09, { type: 'sine', f0: 1320, f1: 1320, dur: 0.22, gain: 0.3 });
+}

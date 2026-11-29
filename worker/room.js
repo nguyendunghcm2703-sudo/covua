@@ -129,6 +129,17 @@ export class Room extends DurableObject {
       return;
     }
 
+    if (msg.t === 'chat') {
+      // chống bấm dồn: tối đa 1 câu mỗi 2 giây cho mỗi người (bộ nhớ tạm, đủ cho mục đích này)
+      this.chatAt = this.chatAt || new Map();
+      const now = Date.now();
+      if (now - (this.chatAt.get(att.id) || 0) < 2000) {
+        this.send(ws, { t: 'error', code: 'too_fast' });
+        return;
+      }
+      this.chatAt.set(att.id, now);
+    }
+
     const role = roleOf(this.data, att.id);
     const res = handle(this.data, role, msg);
     if (res.changed) await this.save();
