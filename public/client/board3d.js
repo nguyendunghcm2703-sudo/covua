@@ -22,7 +22,7 @@ const TARGET = new THREE.Vector3(0, 0, 0);
 const PIECE_SCALE = 0.6; // mô hình GLB cao 1.5-2.6 đơn vị, đế rộng 1.05; thu về vừa một ô
 const MODEL_FILE = { p: 'pawn', r: 'rook', b: 'bishop', n: 'knight', q: 'queen', k: 'king' };
 const MODEL_URL = (t) => `/models/${MODEL_FILE[t]}.glb`;
-const PIECE_HEIGHT = { p: 1.52, r: 1.87, b: 2.23, n: 2.3, q: 2.38, k: 2.62 };
+const PIECE_HEIGHT = { p: 1.64, r: 1.87, b: 2.1, n: 1.97, q: 2.38, k: 2.62 };
 const TRAY_H = 0.08;
 const MARK_Y = 0.012;
 
@@ -102,7 +102,7 @@ export function createView(container) {
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   const bodyMats = {
     // quân Trắng: bạc ánh kim (cũng cần bản đồ môi trường để có vệt phản chiếu)
-    w: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, roughness: 0.26, metalness: 0.3 }),
+    w: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, roughness: 0.3, metalness: 0.3 }),
     // quân Đen: đồng đỏ bóng. Kim loại cần có thứ để phản chiếu nên gắn bản đồ môi trường riêng
     // cho vật liệu này (không đổi ánh sáng của bàn cờ). Không tạo được thì giữ vẻ đồng đỏ mờ.
     b: new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.34, metalness: 0.3, emissive: 0x2a1206 }),
@@ -112,8 +112,10 @@ export function createView(container) {
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     bodyMats.b.envMap = env;
     bodyMats.w.envMap = env;
-    bodyMats.w.envMapIntensity = 0.85;
-    bodyMats.w.metalness = 0.85;
+    // Mặt phẳng lớn (đỉnh Xe, mặt chấu) phản chiếu đúng một hướng nên dễ thành mảng trắng phẳng:
+    // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
+    bodyMats.w.envMapIntensity = 0.7;
+    bodyMats.w.metalness = 0.9;
     bodyMats.b.envMapIntensity = 1.0;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
