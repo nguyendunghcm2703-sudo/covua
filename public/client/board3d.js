@@ -40,13 +40,19 @@ export function createView(container) {
 
   // ---------- ánh sáng ----------
   scene.add(new THREE.HemisphereLight(0xfff4e0, 0x5a3d22, 0.72));
-  const key = new THREE.DirectionalLight(0xfff0d8, 1.45);
+  const key = new THREE.DirectionalLight(0xffe8c4, 1.4); // ánh vàng ấm nhẹ
   key.position.set(4, 13, 7);
   key.castShadow = true;
   key.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 32 });
   key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  key.shadow.radius = 3; // rìa bóng mềm
   scene.add(key);
+  // Đèn phụ lạnh rất nhẹ từ phía đối diện để bạc không bị ám vàng và còn chi tiết ở phía khuất.
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.28);
+  fill.position.set(-8, 6, 5);
+  scene.add(fill);
   // Đèn viền từ phía xa: vẽ vệt sáng dọc mép quân Đen ở hàng sau để chúng tách khỏi nền tối.
   const rim = new THREE.DirectionalLight(0xffe6c8, 0.85);
   rim.position.set(-3, 7, -14);
@@ -96,19 +102,23 @@ export function createView(container) {
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   const bodyMats = {
     // quân Trắng: bạc ánh kim (cũng cần bản đồ môi trường để có vệt phản chiếu)
-    w: new THREE.MeshStandardMaterial({ color: 0xd5d9e0, roughness: 0.28, metalness: 0.3 }),
+    w: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, roughness: 0.26, metalness: 0.3 }),
     // quân Đen: đồng đỏ bóng. Kim loại cần có thứ để phản chiếu nên gắn bản đồ môi trường riêng
     // cho vật liệu này (không đổi ánh sáng của bàn cờ). Không tạo được thì giữ vẻ đồng đỏ mờ.
-    b: new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.3, metalness: 0.3, emissive: 0x2a1206 }),
+    b: new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.34, metalness: 0.3, emissive: 0x2a1206 }),
   };
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     bodyMats.b.envMap = env;
     bodyMats.w.envMap = env;
-    bodyMats.w.envMapIntensity = 0.9;
-    bodyMats.w.metalness = 0.8;
+    bodyMats.w.envMapIntensity = 0.85;
+    bodyMats.w.metalness = 0.85;
     bodyMats.b.envMapIntensity = 1.0;
+    // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
+    faceMat.roughness = 0.5;
+    faceMat.envMap = env;
+    faceMat.envMapIntensity = 0.1;
     bodyMats.b.metalness = 0.75;
     bodyMats.b.emissive.set(0x1c0c04);
     pmrem.dispose();
