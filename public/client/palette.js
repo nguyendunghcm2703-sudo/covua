@@ -11,7 +11,7 @@ export const PAL = {
   boardGrain: 'rgba(90,50,20,A)',
   frame: '#3b1d08',
   label: '#e9cf9c',
-  whitePiece: '#ece0c4',
+  whitePiece: '#d5d9e0',
   blackPiece: '#b87333',
   trayBase: '#6a4424',
   trayGrain: 'rgba(10,5,2,A)',

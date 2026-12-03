@@ -95,14 +95,19 @@ export function createView(container) {
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   const bodyMats = {
-    w: new THREE.MeshStandardMaterial({ color: 0xece0c4, roughness: 0.38, metalness: 0.05 }),
+    // quân Trắng: bạc ánh kim (cũng cần bản đồ môi trường để có vệt phản chiếu)
+    w: new THREE.MeshStandardMaterial({ color: 0xd5d9e0, roughness: 0.28, metalness: 0.3 }),
     // quân Đen: đồng đỏ bóng. Kim loại cần có thứ để phản chiếu nên gắn bản đồ môi trường riêng
     // cho vật liệu này (không đổi ánh sáng của bàn cờ). Không tạo được thì giữ vẻ đồng đỏ mờ.
     b: new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.3, metalness: 0.3, emissive: 0x2a1206 }),
   };
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
-    bodyMats.b.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    bodyMats.b.envMap = env;
+    bodyMats.w.envMap = env;
+    bodyMats.w.envMapIntensity = 0.9;
+    bodyMats.w.metalness = 0.8;
     bodyMats.b.envMapIntensity = 1.0;
     bodyMats.b.metalness = 0.75;
     bodyMats.b.emissive.set(0x1c0c04);
