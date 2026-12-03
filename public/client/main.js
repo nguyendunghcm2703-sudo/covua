@@ -283,7 +283,7 @@ function updateInsets() {
     top = Math.max(bottomOf('hud'), mode === 'online' ? bottomOf('roomBar') : 0);
     if (top) top += 6;
     const tt = topOf('toolbar');
-    if (tt < window.innerHeight) bottom = window.innerHeight - tt + 20;
+    if (tt < window.innerHeight) bottom = window.innerHeight - tt + 8;
   }
   view.setInsets(top, bottom);
 }

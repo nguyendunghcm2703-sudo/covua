@@ -13,7 +13,7 @@ test('Khay nằm ngoài tấm bàn cờ, không ô nào trùng nhau', () => {
   for (const layout of ['tb', 'lr']) {
     for (const side of ['w', 'b']) {
       const seen = new Set();
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 15; i++) {
         const { x, z } = traySlot(side, i, layout);
         assert.ok(Math.abs(x) > BOARD_W / 2 || Math.abs(z) > BOARD_D / 2, `${layout}${side}${i}`);
         const k = `${x.toFixed(2)},${z.toFixed(2)}`;
@@ -40,12 +40,12 @@ test('Bố cục ngang: hai khay cùng một cột bên phải bàn và không c
   assert.ok(r.cz + r.d / 2 <= 0 && b.cz - b.d / 2 >= 0, 'hai khay chia hai nửa phía Đen và phía Đỏ');
 });
 
-test('Khay chứa đủ 16 quân mỗi bên và quân nằm trong tấm khay', () => {
+test('Khay chứa đủ 15 quân bị ăn mỗi bên (Vua không bao giờ bị ăn) và quân nằm trong tấm khay', () => {
   for (const layout of ['tb', 'lr']) {
-    assert.ok(trayCapacity(layout) >= 16);
+    assert.ok(trayCapacity(layout) >= 15);
     for (const side of ['w', 'b']) {
       const base = trayBase(side, layout);
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 15; i++) {
         const s = traySlot(side, i, layout);
         assert.ok(Math.abs(s.x - base.cx) <= base.w / 2 && Math.abs(s.z - base.cz) <= base.d / 2, `${layout}${side}${i}`);
       }
@@ -58,7 +58,7 @@ test('layoutBox chứa cả bàn lẫn hai khay', () => {
     const box = layoutBox(layout);
     assert.ok(box.minX <= -BOARD_W / 2 && box.maxX >= BOARD_W / 2 && box.minZ <= -BOARD_D / 2 && box.maxZ >= BOARD_D / 2);
     for (const side of ['w', 'b']) {
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 15; i++) {
         const s = traySlot(side, i, layout);
         assert.ok(s.x >= box.minX && s.x <= box.maxX && s.z >= box.minZ && s.z <= box.maxZ);
       }

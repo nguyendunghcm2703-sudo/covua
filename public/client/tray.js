@@ -17,7 +17,7 @@ const COL_GAP = 0.9;
 const TB_PER_ROW = 8;
 const TB_ROWS = 2;
 const LR_PER_ROW = 5; // theo chiều dọc của bàn
-const LR_ROWS = 4;
+const LR_ROWS = 3; // mỗi bên tối đa 15 quân bị ăn (không tính Vua) = 5 hàng x 3 cột
 const LR_START_Z = 0.8; // khe hở giữa hai khay ở giữa cột
 
 export function layoutFor(aspect) {
