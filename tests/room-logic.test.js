@@ -152,6 +152,19 @@ test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
   assert.deepEqual(d.rematch, { w: false, b: false });
 });
 
+
+test('Chơi lại sau hòa: đổi bên để người chưa đi trước ở ván trước được đi trước', () => {
+  const d = twoPlayers();
+  handle(d, 'w', { t: 'draw_offer' });
+  handle(d, 'b', { t: 'draw_offer' });
+  assert.equal(d.over.winner, null);
+  handle(d, 'w', { t: 'rematch' });
+  handle(d, 'b', { t: 'rematch' });
+  assert.equal(roleOf(d, B), 'w');
+  assert.equal(d.startTurn, 'w');
+  assert.equal(d.game.turn, 'w');
+});
+
 test('Câu nhắn nhanh: chỉ người chơi, mã hợp lệ, không lưu gì vào phòng', () => {
   const d = twoPlayers();
   const before = JSON.stringify(d);
