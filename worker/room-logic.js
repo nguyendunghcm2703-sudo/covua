@@ -76,7 +76,7 @@ export function snapshot(data, role, online) {
     seats: { w: !!data.seats.w, b: !!data.seats.b },
     online,
     turn: g.turn,
-    startTurn: data.startTurn || g.turn || initialTurn,
+    startTurn: data.startTurn || initialTurn,
     moves: g.history.map((h) => h.uci),
     over: data.over,
     drawOffer: data.drawOffer,
