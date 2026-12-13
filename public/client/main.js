@@ -1,7 +1,7 @@
 // Vòng chơi cờ vua 3D: chơi online qua mã phòng, hoặc hai người chung một máy.
 // Online: server là nơi quyết định, client chỉ gửi nước đi và hiển thị những gì server xác nhận.
 
-import { createGame, legalMoves, applyMove, getResult, isInCheck, fromUCI, rowOf, colOf } from '../shared/chess.js';
+import { createGame, legalMoves, applyMove, getResult, isInCheck, fromUCI, rowOf, colOf, INITIAL_FEN } from '../shared/chess.js';
 import { createBestView } from './views.js';
 import { capturedFromHistory } from './tray.js';
 import { playClack, unlockAudio, setSoundEnabled, playPing } from './sound.js';
@@ -16,7 +16,8 @@ const BASE_TITLE = 'Cờ vua 3D';
 let mode = 'local'; // 'local' | 'online'
 let ai = null; // chơi với máy: { level, human } hoặc null
 let thinking = false;
-let states = [createGame()];
+let localFirstTurn = 'w';
+let states = [createGame(INITIAL_FEN.replace(' w ', ` ${startTurn} `))];
 let selected = null;
 let targetSet = new Set();
 let busy = false;
@@ -498,7 +499,7 @@ function selectPiece(idx) {
 }
 
 // Đưa mọi thứ về trạng thái ban đầu (dùng khi bắt đầu ván hoặc rời phòng).
-function resetCommon() {
+function resetCommon(startTurn = 'w') {
   epoch += 1;
   autoHidden = false;
   thinking = false;
@@ -635,7 +636,7 @@ function applyOrientation(animate) {
 function loadSnapshot(m) {
   epoch += 1;
   clearTimeout(pendingTimer);
-  let g = createGame();
+  let g = createGame(INITIAL_FEN.replace(' w ', ` ${m.startTurn || 'w'} `));
   try {
     for (const uci of m.moves) g = applyMove(g, fromUCI(uci));
   } catch (e) {
@@ -789,6 +790,7 @@ function onNetMessage(m) {
 // ---------- bắt đầu / rời ván ----------
 function startLocal() {
   ai = null;
+  localFirstTurn = 'w';
   leaveRoom(false);
   setMode('local');
   resetCommon();
@@ -856,7 +858,14 @@ async function invite() {
 function newGame() {
   if (busy) return;
   if (states.length > 1 && !currentResult() && !window.confirm('Bắt đầu ván mới?')) return;
-  resetCommon();
+  let nextFirst = 'w';
+  if (!ai && mode === 'local') {
+    const result = currentResult();
+    if (result) nextFirst = result.winner ? opp(result.winner) : opp(localFirstTurn);
+    else nextFirst = localFirstTurn;
+  }
+  localFirstTurn = nextFirst;
+  resetCommon(nextFirst);
   if (ai) setFlip(ai.human === 'b', false);
   refresh();
   if (ai) maybeAiMove();
