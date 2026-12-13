@@ -644,6 +644,7 @@ export function createView(container) {
     setQuality,
     setFullBoard(flag) {
       fullBoard = !!flag;
+      trayGroup.visible = !fullBoard;
       placeCamera({ ...readCamera(), ratio: 1 });
     },
     setInsets(top, bottom) {
