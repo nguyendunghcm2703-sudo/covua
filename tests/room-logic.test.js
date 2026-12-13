@@ -146,6 +146,8 @@ test('Chơi lại: cần cả hai đồng ý, rồi đổi bên', () => {
   assert.equal(d.gameNo, 2);
   assert.equal(roleOf(d, A), 'b');
   assert.equal(roleOf(d, B), 'w');
+  assert.equal(d.startTurn, 'w', 'người thua ván trước được đổi sang Trắng và đi trước');
+  assert.equal(d.game.turn, 'w');
   assert.equal(d.game.history.length, 0);
   assert.deepEqual(d.rematch, { w: false, b: false });
 });
