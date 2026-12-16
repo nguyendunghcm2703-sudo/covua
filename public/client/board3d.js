@@ -100,11 +100,26 @@ export function createView(container) {
   // ---------- quân cờ ----------
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
+  function blackPieceFinish() {
+    // Riêng theme Cổ điển: gỗ mun nâu trầm, vecni mờ; theme Hiện đại giữ vật liệu cũ.
+    if (activeTheme === 'wood') {
+      return { color: '#2E231F', roughness: 0.32, metalness: 0.08, envMapIntensity: 0.32, emissive: 0x000000 };
+    }
+    return {
+      color: PAL.blackPiece,
+      roughness: PAL.blackRoughness,
+      metalness: PAL.blackMetalness,
+      envMapIntensity: PAL.blackEnvIntensity ?? 1,
+      emissive: PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503,
+    };
+  }
+
+  const blackFinish = blackPieceFinish();
   const bodyMats = {
     // Chất liệu quân trắng lấy trực tiếp từ bảng màu đang chọn.
     w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
-    // Chất liệu quân đen lấy trực tiếp từ bảng màu đang chọn.
-    b: new THREE.MeshStandardMaterial({ color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, emissive: 0x120a06 }),
+    // Quân đen có chất liệu gỗ mun riêng trong theme Cổ điển.
+    b: new THREE.MeshStandardMaterial({ ...blackFinish }),
   };
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -115,13 +130,13 @@ export function createView(container) {
     // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
     bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.7;
     bodyMats.w.metalness = PAL.whiteMetalness;
-    bodyMats.b.envMapIntensity = PAL.blackEnvIntensity ?? 1.0;
+    bodyMats.b.envMapIntensity = blackFinish.envMapIntensity;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
     faceMat.envMap = env;
     faceMat.envMapIntensity = 0.1;
-    bodyMats.b.metalness = PAL.blackMetalness;
-    bodyMats.b.emissive.set(PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503);
+    bodyMats.b.metalness = blackFinish.metalness;
+    bodyMats.b.emissive.set(blackFinish.emissive);
     pmrem.dispose();
   } catch (e) {
     /* giữ vật liệu mặc định ở trên */
@@ -569,15 +584,16 @@ export function createView(container) {
     faceMat.map = labelsFlipped ? faceMaps.flipped : faceMaps.normal;
     faceMat.roughness = activeTheme === 'wood' ? 0.58 : 0.5;
     faceMat.needsUpdate = true;
+    const blackFinish = blackPieceFinish();
     bodyMats.w.color.set(PAL.whitePiece);
-    bodyMats.b.color.set(PAL.blackPiece);
+    bodyMats.b.color.set(blackFinish.color);
     bodyMats.w.roughness = PAL.whiteRoughness;
-    bodyMats.b.roughness = PAL.blackRoughness;
+    bodyMats.b.roughness = blackFinish.roughness;
     bodyMats.w.metalness = PAL.whiteMetalness;
-    bodyMats.b.metalness = PAL.blackMetalness;
+    bodyMats.b.metalness = blackFinish.metalness;
     bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.45;
-    bodyMats.b.envMapIntensity = PAL.blackEnvIntensity ?? 0.35;
-    bodyMats.b.emissive.set(PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503);
+    bodyMats.b.envMapIntensity = blackFinish.envMapIntensity;
+    bodyMats.b.emissive.set(blackFinish.emissive);
     bodyMats.w.needsUpdate = true;
     bodyMats.b.needsUpdate = true;
     sync(lastBoard || new Array(64).fill('.'), lastTray);
