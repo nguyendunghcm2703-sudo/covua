@@ -187,6 +187,55 @@
       });
     }
   </script>
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+      var registration = null;
+      var updating = false;
+      var dismissedUntilResume = false;
+      function showUpdate(worker) {
+        if (!worker || dismissedUntilResume || document.getElementById('pwaUpdatePrompt')) return;
+        var box = document.createElement('section');
+        box.id = 'pwaUpdatePrompt';
+        box.setAttribute('role', 'status');
+        box.style.cssText = 'position:fixed;z-index:10000;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:14px;border:1px solid rgba(127,127,127,.35);border-radius:14px;background:#fff;color:#222;box-shadow:0 8px 28px rgba(0,0,0,.22);font:500 15px/1.4 system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap';
+        box.innerHTML = '<span>Có phiên bản mới của ứng dụng.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-update-now style="min-height:40px;padding:8px 12px;border:0;border-radius:9px;background:#246b45;color:#fff;font:inherit">Cập nhật ngay</button><button type="button" data-update-later style="min-height:40px;padding:8px 12px;border:1px solid #aaa;border-radius:9px;background:transparent;color:inherit;font:inherit">Để sau</button></span>';
+        box.querySelector('[data-update-now]').addEventListener('click', function () {
+          updating = true;
+          worker.postMessage({ type: 'SKIP_WAITING' });
+        });
+        box.querySelector('[data-update-later]').addEventListener('click', function () {
+          dismissedUntilResume = true;
+          box.remove();
+        });
+        document.body.appendChild(box);
+      }
+      function watch(reg) {
+        var worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate(worker);
+        });
+      }
+      navigator.serviceWorker.register('/sw.js').then(function (reg) {
+        registration = reg;
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+        reg.addEventListener('updatefound', function () { watch(reg); });
+        reg.update().catch(function () {});
+      }).catch(function () {});
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (updating) location.reload();
+      });
+      function resume() {
+        if (!registration || document.visibilityState !== 'visible') return;
+        dismissedUntilResume = false;
+        if (registration.waiting && navigator.serviceWorker.controller) showUpdate(registration.waiting);
+        registration.update().catch(function () {});
+      }
+      document.addEventListener('visibilitychange', resume);
+      window.addEventListener('pageshow', resume);
+    })();
+  </script>
   <script type="module" src="client/main.js"></script>
 </body>
 </html>
