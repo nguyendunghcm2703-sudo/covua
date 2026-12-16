@@ -1,6 +1,7 @@
 // Vòng chơi cờ vua 3D: chơi online qua mã phòng, hoặc hai người chung một máy.
 // Online: server là nơi quyết định, client chỉ gửi nước đi và hiển thị những gì server xác nhận.
 
+import { setPalette } from './palette.js';
 import { createGame, legalMoves, applyMove, getResult, isInCheck, fromUCI, rowOf, colOf } from '../shared/chess.js';
 import { createBestView } from './views.js';
 import { capturedFromHistory } from './tray.js';
@@ -23,6 +24,7 @@ let busy = false;
 let flipped = false;
 let autoFlip = false;
 let sound = true;
+let boardTheme = 'classic';
 let lowQuality = false;
 let uiHidden = false;
 let autoHidden = false; // đã tự ẩn thanh nút sau nước đi đầu của ván này
@@ -98,6 +100,8 @@ function loadPrefs() {
     if (!raw) return;
     const p = JSON.parse(raw);
     sound = p.sound !== false;
+    boardTheme = p.boardTheme === 'wood' ? 'wood' : 'classic';
+    setPalette(boardTheme);
     autoFlip = p.autoFlip === true;
     lowQuality = p.lowQuality === true;
     if (typeof p.uiHiddenUser === 'boolean') {
@@ -115,7 +119,7 @@ function savePrefs() {
   try {
     localStorage.setItem(
       'covua3d.prefs',
-      JSON.stringify({ sound, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, fullBoard })
+      JSON.stringify({ sound, boardTheme, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, fullBoard })
     );
   } catch (e) {
     /* bỏ qua */
@@ -924,6 +928,7 @@ function renderToggles() {
   $('btnQuality').setAttribute('aria-pressed', String(lowQuality));
   $('btnWide').textContent = `Bàn lớn: ${fullBoard ? 'bật' : 'tắt'}`;
   $('btnWide').setAttribute('aria-pressed', String(fullBoard));
+  $('btnTheme').textContent = `Màu bàn cờ: ${boardTheme === 'wood' ? 'gỗ tự nhiên' : 'kiểu cũ'}`;
 }
 
 $('btnNew').addEventListener('click', newGame);
@@ -1068,6 +1073,23 @@ $('btnRotate').addEventListener('click', () => {
 });
 $('btnSeat').addEventListener('click', () => view.resetCamera());
 // Đã bỏ nút "Nhìn từ trên": nhìn thẳng từ trên xuống khó phân biệt các loại quân cờ vua.
+$('btnTheme').addEventListener('click', () => {
+  $('themeSetup').hidden = false;
+});
+$('btnThemeClassic').addEventListener('click', () => chooseBoardTheme('classic'));
+$('btnThemeWood').addEventListener('click', () => chooseBoardTheme('wood'));
+$('btnThemeClose').addEventListener('click', () => { $('themeSetup').hidden = true; });
+
+function chooseBoardTheme(theme) {
+  boardTheme = theme === 'wood' ? 'wood' : 'classic';
+  setPalette(boardTheme);
+  savePrefs();
+  if (view && typeof view.setTheme === 'function') view.setTheme();
+  $('themeSetup').hidden = true;
+  renderToggles();
+  toast(boardTheme === 'wood' ? 'Đã áp dụng màu gỗ tự nhiên' : 'Đã khôi phục màu bàn cờ kiểu cũ');
+}
+
 $('btnSound').addEventListener('click', () => {
   sound = !sound;
   setSoundEnabled(sound);
@@ -1090,7 +1112,7 @@ $('btnQuality').addEventListener('click', () => {
 
 // ---------- chơi từ xa: nhập mã truy cập rồi tới sảnh ----------
 function overlayOpen() {
-  return !$('gate').hidden || !$('lobby').hidden || !$('aiSetup').hidden;
+  return !$('gate').hidden || !$('lobby').hidden || !$('aiSetup').hidden || !$('themeSetup').hidden;
 }
 
 function lobbyError(text) {

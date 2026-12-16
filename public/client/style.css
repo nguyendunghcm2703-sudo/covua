@@ -286,3 +286,24 @@ body.standalone #btnFull { display: none; }
 #chatBubble { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(92vw, 420px); padding: 10px 16px; background: rgba(27, 19, 12, 0.95); border: 1px solid rgba(243, 230, 207, 0.4); border-radius: 14px; color: #f3e6cf; font-size: 16px; z-index: 25; text-align: center; }
 #chatBubble[hidden], #busyChip[hidden] { display: none; }
 #busyChip { position: fixed; left: 50%; top: calc(104px + env(safe-area-inset-top)); transform: translateX(-50%); padding: 4px 12px; background: rgba(201, 164, 92, 0.92); color: #2a1a10; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 24; }
+
+
+/* Chọn phong cách bàn cờ */
+#themeSetup {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(20, 13, 8, 0.78); z-index: 8; overflow: auto;
+}
+#themeSetup[hidden] { display: none; }
+#themeSetup .panel {
+  width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 12px;
+  padding: 22px; background: rgba(27, 19, 12, 0.97); color: #f3e6cf;
+  border: 1px solid rgba(243,230,207,.3); border-radius: 18px;
+}
+#themeSetup h1 { margin: 0; font-size: 24px; text-align: center; }
+#themeSetup .sub { margin: 0 0 4px; font-size: 14px; text-align: center; color: rgba(243,230,207,.75); }
+.themeChoice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 92px; text-align: left; padding: 10px; }
+.themeChoice > span:last-child { display: flex; flex-direction: column; gap: 5px; }
+.themeChoice small { font-size: 12px; line-height: 1.35; opacity: .78; }
+.themePreview { flex: none; width: 76px; height: 76px; border: 5px solid #493020; border-radius: 8px; background-color: #e8d0a5; background-image: conic-gradient(#9b6545 25%, transparent 0 50%, #9b6545 0 75%, transparent 0); background-size: 50% 50%; box-shadow: 0 3px 9px #0008; }
+.classicPreview { background-color: #e8d0a5; background-image: conic-gradient(#9b6545 25%, transparent 0 50%, #9b6545 0 75%, transparent 0); }
+.woodPreview { border-color: #493020; background-color: #e8ddc8; background-image: conic-gradient(#74503f 25%, transparent 0 50%, #74503f 0 75%, transparent 0); }
