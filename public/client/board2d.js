@@ -51,6 +51,24 @@ export function createView(container) {
   let tablePattern = null;
   let trayPattern = null;
 
+  function setTheme() {
+    for (const img of [boardImg, boardImgFlipped]) {
+      const u = 120;
+      const { W: w, H: h } = boardSize(u);
+      img.width = w;
+      img.height = h;
+    }
+    paintBoard(boardImg.getContext('2d'), 120, false);
+    paintBoard(boardImgFlipped.getContext('2d'), 120, true);
+    paintTable(tableImg.getContext('2d'), 256, 256);
+    paintTray(trayImg.getContext('2d'), 128, 128);
+    sprites.clear();
+    tablePattern = null;
+    trayPattern = null;
+    dirty = true;
+    draw(performance.now());
+  }
+
   // ----- trạng thái -----
   let W = 1;
   let H = 1;
@@ -407,6 +425,7 @@ export function createView(container) {
     setCheck,
     animateMove,
     setFlipped,
+    setTheme,
     pickCell,
     resetCamera() {},
     topView() {},
