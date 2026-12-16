@@ -3,7 +3,11 @@
 const CACHE = 'covua3d-v1';
 const THREE_HOST = 'cdn.jsdelivr.net';
 
-self.addEventListener('install', () => self.skipWaiting());
+// Bản mới chỉ chờ; chỉ kích hoạt khi người dùng chọn Cập nhật ngay.
+self.addEventListener('install', () => {});
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
