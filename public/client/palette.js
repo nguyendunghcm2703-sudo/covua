@@ -9,13 +9,14 @@ export const THEMES = {
   wood: {
     background: '#2b211a', tableBase: '#59402f', tableGrain: 'rgba(20,10,5,A)', slab: '#553824',
     light: '#e8ddc8', dark: '#74503f', boardGrain: 'rgba(75,42,22,A)', frame: '#493020', label: '#e8ddc8',
-    whitePiece: '#d8c5a6', blackPiece: '#39251d', trayBase: '#684832', trayGrain: 'rgba(18,9,4,A)',
-    whiteMetalness: 0.04, blackMetalness: 0.04, whiteRoughness: 0.38, blackRoughness: 0.36,
+    whitePiece: '#e8dfcc', blackPiece: '#40312a', trayBase: '#684832', trayGrain: 'rgba(18,9,4,A)',
+    whiteMetalness: 0, blackMetalness: 0, whiteRoughness: 0.72, blackRoughness: 0.78,
+    whiteEnvIntensity: 0.24, blackEnvIntensity: 0.18,
   },
 };
 
-export const PAL = { ...THEMES.classic };
-export let activeTheme = 'classic';
+export const PAL = { ...THEMES.wood };
+export let activeTheme = 'wood';
 
 export function setPalette(theme) {
   activeTheme = theme === 'wood' ? 'wood' : 'classic';

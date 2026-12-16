@@ -101,10 +101,9 @@ export function createView(container) {
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   const bodyMats = {
-    // quân Trắng: bạc ánh kim (cũng cần bản đồ môi trường để có vệt phản chiếu)
+    // Chất liệu quân trắng lấy trực tiếp từ bảng màu đang chọn.
     w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
-    // quân Đen: đồng đỏ bóng. Kim loại cần có thứ để phản chiếu nên gắn bản đồ môi trường riêng
-    // cho vật liệu này (không đổi ánh sáng của bàn cờ). Không tạo được thì giữ vẻ đồng đỏ mờ.
+    // Chất liệu quân đen lấy trực tiếp từ bảng màu đang chọn.
     b: new THREE.MeshStandardMaterial({ color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, emissive: 0x120a06 }),
   };
   try {
@@ -114,9 +113,9 @@ export function createView(container) {
     bodyMats.w.envMap = env;
     // Mặt phẳng lớn (đỉnh Xe, mặt chấu) phản chiếu đúng một hướng nên dễ thành mảng trắng phẳng:
     // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
-    bodyMats.w.envMapIntensity = 0.7;
+    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.7;
     bodyMats.w.metalness = PAL.whiteMetalness;
-    bodyMats.b.envMapIntensity = 1.0;
+    bodyMats.b.envMapIntensity = PAL.blackEnvIntensity ?? 1.0;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
     faceMat.envMap = env;
@@ -576,8 +575,8 @@ export function createView(container) {
     bodyMats.b.roughness = PAL.blackRoughness;
     bodyMats.w.metalness = PAL.whiteMetalness;
     bodyMats.b.metalness = PAL.blackMetalness;
-    bodyMats.w.envMapIntensity = PAL.whiteMetalness > 0.5 ? 0.7 : 0.45;
-    bodyMats.b.envMapIntensity = PAL.blackMetalness > 0.5 ? 1 : 0.35;
+    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.45;
+    bodyMats.b.envMapIntensity = PAL.blackEnvIntensity ?? 0.35;
     bodyMats.b.emissive.set(PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503);
     bodyMats.w.needsUpdate = true;
     bodyMats.b.needsUpdate = true;
