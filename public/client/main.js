@@ -24,7 +24,7 @@ let busy = false;
 let flipped = false;
 let autoFlip = false;
 let sound = true;
-let boardTheme = 'classic';
+let boardTheme = 'wood';
 let lowQuality = false;
 let uiHidden = false;
 let autoHidden = false; // đã tự ẩn thanh nút sau nước đi đầu của ván này
@@ -100,7 +100,9 @@ function loadPrefs() {
     if (!raw) return;
     const p = JSON.parse(raw);
     sound = p.sound !== false;
-    boardTheme = p.boardTheme === 'wood' ? 'wood' : 'classic';
+    // Phiên bản cũ lưu 'classic' như mặc định. Chuyển người dùng cũ sang Cổ điển (gỗ),
+    // còn lựa chọn sau phiên bản này được lưu với boardThemeVersion để giữ đúng lựa chọn.
+    boardTheme = p.boardThemeVersion === 2 ? (p.boardTheme === 'classic' ? 'classic' : 'wood') : 'wood';
     setPalette(boardTheme);
     autoFlip = p.autoFlip === true;
     lowQuality = p.lowQuality === true;
@@ -119,7 +121,7 @@ function savePrefs() {
   try {
     localStorage.setItem(
       'covua3d.prefs',
-      JSON.stringify({ sound, boardTheme, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, fullBoard })
+      JSON.stringify({ sound, boardTheme, boardThemeVersion: 2, autoFlip, lowQuality, uiHiddenUser, prefer2d, rotateOn, fullBoard })
     );
   } catch (e) {
     /* bỏ qua */
@@ -928,7 +930,7 @@ function renderToggles() {
   $('btnQuality').setAttribute('aria-pressed', String(lowQuality));
   $('btnWide').textContent = `Bàn lớn: ${fullBoard ? 'bật' : 'tắt'}`;
   $('btnWide').setAttribute('aria-pressed', String(fullBoard));
-  $('btnTheme').textContent = `Màu bàn cờ: ${boardTheme === 'wood' ? 'gỗ tự nhiên' : 'kiểu cũ'}`;
+  $('btnTheme').textContent = `Màu bàn cờ: ${boardTheme === 'wood' ? 'cổ điển' : 'hiện đại'}`;
 }
 
 $('btnNew').addEventListener('click', newGame);
@@ -1087,7 +1089,7 @@ function chooseBoardTheme(theme) {
   if (view && typeof view.setTheme === 'function') view.setTheme();
   $('themeSetup').hidden = true;
   renderToggles();
-  toast(boardTheme === 'wood' ? 'Đã áp dụng màu gỗ tự nhiên' : 'Đã khôi phục màu bàn cờ kiểu cũ');
+  toast(boardTheme === 'wood' ? 'Đã áp dụng phong cách Cổ điển' : 'Đã áp dụng phong cách Hiện đại');
 }
 
 $('btnSound').addEventListener('click', () => {
