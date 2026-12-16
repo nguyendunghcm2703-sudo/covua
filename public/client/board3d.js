@@ -101,16 +101,17 @@ export function createView(container) {
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   function blackPieceFinish() {
-    // Riêng theme Cổ điển: gỗ mun nâu trầm, vecni mờ; theme Hiện đại giữ vật liệu cũ.
+    // Cổ điển: gỗ mun nâu trầm, vecni mờ.
     if (activeTheme === 'wood') {
       return { color: '#2E231F', roughness: 0.32, metalness: 0.08, envMapIntensity: 0.32, emissive: 0x000000 };
     }
+    // Hiện đại: vàng 18K–24K đánh bóng, dùng environment map để tạo phản xạ kim loại.
     return {
-      color: PAL.blackPiece,
-      roughness: PAL.blackRoughness,
-      metalness: PAL.blackMetalness,
-      envMapIntensity: PAL.blackEnvIntensity ?? 1,
-      emissive: PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503,
+      color: '#F5C84C',
+      roughness: 0.22,
+      metalness: 0.9,
+      envMapIntensity: 1.2,
+      emissive: 0x000000,
     };
   }
 
