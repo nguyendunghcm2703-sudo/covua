@@ -102,10 +102,10 @@ export function createView(container) {
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
   const bodyMats = {
     // quân Trắng: bạc ánh kim (cũng cần bản đồ môi trường để có vệt phản chiếu)
-    w: new THREE.MeshStandardMaterial({ color: 0xc0c0c0, roughness: 0.3, metalness: 0.3 }),
+    w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
     // quân Đen: đồng đỏ bóng. Kim loại cần có thứ để phản chiếu nên gắn bản đồ môi trường riêng
     // cho vật liệu này (không đổi ánh sáng của bàn cờ). Không tạo được thì giữ vẻ đồng đỏ mờ.
-    b: new THREE.MeshStandardMaterial({ color: 0xb87333, roughness: 0.34, metalness: 0.3, emissive: 0x2a1206 }),
+    b: new THREE.MeshStandardMaterial({ color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, emissive: 0x120a06 }),
   };
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -115,14 +115,14 @@ export function createView(container) {
     // Mặt phẳng lớn (đỉnh Xe, mặt chấu) phản chiếu đúng một hướng nên dễ thành mảng trắng phẳng:
     // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
     bodyMats.w.envMapIntensity = 0.7;
-    bodyMats.w.metalness = 0.9;
+    bodyMats.w.metalness = PAL.whiteMetalness;
     bodyMats.b.envMapIntensity = 1.0;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
     faceMat.envMap = env;
     faceMat.envMapIntensity = 0.1;
-    bodyMats.b.metalness = 0.75;
-    bodyMats.b.emissive.set(0x1c0c04);
+    bodyMats.b.metalness = PAL.blackMetalness;
+    bodyMats.b.emissive.set(PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503);
     pmrem.dispose();
   } catch (e) {
     /* giữ vật liệu mặc định ở trên */
@@ -554,6 +554,36 @@ export function createView(container) {
     return worldToCell(local.x, local.z);
   }
 
+  function setTheme() {
+    scene.background.set(PAL.background);
+    slab.material.color.set(PAL.slab);
+    table.material.map?.dispose();
+    table.material.map = makeTableTexture(renderer);
+    table.material.needsUpdate = true;
+    trayMat.map?.dispose();
+    trayMat.map = makeTrayTexture(renderer);
+    trayMat.needsUpdate = true;
+    faceMaps.normal?.dispose();
+    faceMaps.flipped?.dispose();
+    faceMaps.normal = makeBoardTexture(renderer, false);
+    faceMaps.flipped = labelsFlipped ? makeBoardTexture(renderer, true) : null;
+    faceMat.map = labelsFlipped ? faceMaps.flipped : faceMaps.normal;
+    faceMat.roughness = activeTheme === 'wood' ? 0.58 : 0.5;
+    faceMat.needsUpdate = true;
+    bodyMats.w.color.set(PAL.whitePiece);
+    bodyMats.b.color.set(PAL.blackPiece);
+    bodyMats.w.roughness = PAL.whiteRoughness;
+    bodyMats.b.roughness = PAL.blackRoughness;
+    bodyMats.w.metalness = PAL.whiteMetalness;
+    bodyMats.b.metalness = PAL.blackMetalness;
+    bodyMats.w.envMapIntensity = PAL.whiteMetalness > 0.5 ? 0.7 : 0.45;
+    bodyMats.b.envMapIntensity = PAL.blackMetalness > 0.5 ? 1 : 0.35;
+    bodyMats.b.emissive.set(PAL.blackMetalness > 0.5 ? 0x1c0c04 : 0x080503);
+    bodyMats.w.needsUpdate = true;
+    bodyMats.b.needsUpdate = true;
+    sync(lastBoard || new Array(64).fill('.'), lastTray);
+  }
+
   // ---------- vòng lặp vẽ ----------
   let alive = true;
   let prevNow = 0;
@@ -642,6 +672,7 @@ export function createView(container) {
     resetCamera: () => resetCamera(true),
     topView,
     setQuality,
+    setTheme,
     setFullBoard(flag) {
       fullBoard = !!flag;
       placeCamera({ ...readCamera(), ratio: 1 });
