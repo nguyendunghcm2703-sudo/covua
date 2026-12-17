@@ -35,6 +35,7 @@ let rotateOn = false;
 let fullBoard = false; // nút "Bàn lớn"
 let slowHinted = false;
 let switching = false;
+let dismissedResult = null;
 let pendingJoin = null;
 
 // ---------- trạng thái online ----------
@@ -492,7 +493,7 @@ function refresh() {
       nb.disabled = false;
       nb.textContent = 'Ván mới';
     }
-    $('banner').hidden = false;
+    $('banner').hidden = dismissedResult === JSON.stringify([res, s.history.length]);
   } else {
     $('banner').hidden = true;
   }
@@ -500,6 +501,11 @@ function refresh() {
   $('offer').hidden = !(seated && !res && drawOffer && drawOffer !== mySide);
   updateInsets();
 }
+
+$('bannerClose').addEventListener('click', () => {
+  dismissedResult = JSON.stringify([currentResult(), cur().history.length]);
+  $('banner').hidden = true;
+});
 
 function setMode(m) {
   mode = m;
@@ -533,6 +539,7 @@ function selectPiece(idx) {
 // Đưa mọi thứ về trạng thái ban đầu (dùng khi bắt đầu ván hoặc rời phòng).
 function resetCommon() {
   epoch += 1;
+  dismissedResult = null;
   autoHidden = false;
   thinking = false;
   aiCancel();
