@@ -307,3 +307,11 @@ body.standalone #btnFull { display: none; }
 .themePreview { flex: none; width: 76px; height: 76px; border: 5px solid #493020; border-radius: 8px; background-color: #e8d0a5; background-image: conic-gradient(#9b6545 25%, transparent 0 50%, #9b6545 0 75%, transparent 0); background-size: 50% 50%; box-shadow: 0 3px 9px #0008; }
 .classicPreview { background-color: #e8d0a5; background-image: conic-gradient(#9b6545 25%, transparent 0 50%, #9b6545 0 75%, transparent 0); }
 .woodPreview { border-color: #493020; background-color: #e8ddc8; background-image: conic-gradient(#74503f 25%, transparent 0 50%, #74503f 0 75%, transparent 0); }
+
+/* Compact mobile controls; keep undo visible and scroll secondary actions. */
+body.small #toolbar { max-height: 42dvh; overflow-y: auto; overscroll-behavior: contain; }
+body.small #moreGroup { width: 100%; }
+body.small.more-open #moreGroup { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+body.small #toolbar button { flex-shrink: 0; }
+#bannerClose { position: absolute; top: 6px; right: 6px; min-height: 32px; padding: 4px 9px; }
+#banner { padding-top: 38px; }
