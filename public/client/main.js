@@ -461,16 +461,6 @@ function refresh() {
 
   renderRoomInfo();
 
-  // Màn nhỏ: sau nước đi đầu của người chơi thì ẩn thanh nút cho bàn rộng hơn (bấm ☰ để hiện lại).
-  if (!autoHidden && isSmallScreen() && !uiHidden) {
-    const firstOwn = ai && ai.human === 'b' ? 2 : 1;
-    if (s.history.length >= firstOwn) {
-      autoHidden = true;
-      uiHidden = true;
-      applyUi();
-    }
-  }
-
   const last = s.history[s.history.length - 1];
   view.setLastMove(last ? last.from : null, last ? last.to : null);
   view.setCheck(checked ? s.board.indexOf(s.turn === 'w' ? 'K' : 'k') : null);
