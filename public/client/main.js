@@ -32,7 +32,7 @@ let uiHiddenUser = null; // chỉ có giá trị khi người chơi tự bấm �
 let moreOpen = false;
 let prefer2d = false;
 let rotateOn = false;
-let fullBoard = false; // nút "Bàn lớn"
+let fullBoard = true; // mặc định luôn ưu tiên bàn cờ lớn trên mọi thiết bị
 let slowHinted = false;
 let switching = false;
 let dismissedResult = null;
@@ -139,7 +139,8 @@ function loadPrefs() {
     }
     prefer2d = p.prefer2d === true;
     rotateOn = p.rotateOn === true;
-    fullBoard = p.fullBoard === true;
+    // Không khôi phục chế độ bàn nhỏ: mỗi lần mở app đều ưu tiên bàn cờ lớn.
+    fullBoard = true;
   } catch (e) {
     /* bỏ qua */
   }
