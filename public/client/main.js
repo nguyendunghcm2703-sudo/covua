@@ -121,7 +121,7 @@ window.addEventListener('resize', () => {
 
 function loadPrefs() {
   // màn hình nhỏ (điện thoại ngang): mặc định ẩn thanh nút để không che bàn cờ
-  uiHidden = isSmallScreen();
+  uiHidden = false;
   try {
     const raw = localStorage.getItem('covua3d.prefs');
     if (!raw) return;
