@@ -127,9 +127,9 @@ function loadPrefs() {
     if (!raw) return;
     const p = JSON.parse(raw);
     sound = p.sound !== false;
-    // Phiên bản cũ lưu 'classic' như mặc định. Chuyển người dùng cũ sang Cổ điển (gỗ),
-    // còn lựa chọn sau phiên bản này được lưu với boardThemeVersion để giữ đúng lựa chọn.
-    boardTheme = p.boardThemeVersion === 2 ? (p.boardTheme === 'classic' ? 'classic' : 'wood') : 'wood';
+    // Mỗi lần mở ứng dụng luôn khởi động với phong cách Cổ điển (gỗ),
+    // không khôi phục phong cách bàn cờ đã chọn ở phiên trước.
+    boardTheme = 'wood';
     setPalette(boardTheme);
     autoFlip = p.autoFlip === true;
     lowQuality = p.lowQuality === true;
