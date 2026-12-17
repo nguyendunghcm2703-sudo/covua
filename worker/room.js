@@ -3,7 +3,7 @@
 // để tiết kiệm hạn mức, kết nối WebSocket vẫn giữ nguyên.
 
 import { DurableObject } from 'cloudflare:workers';
-import { newRoomData, isValidId, roleOf, join, snapshot, handle } from './room-logic.js';
+import { newRoomData, isValidId, roleOf, join, snapshot, handle, approveRecovery } from './room-logic.js';
 
 const MAX_SOCKETS = 12;
 const MAX_MESSAGE = 2048;
@@ -119,6 +119,16 @@ export class Room extends DurableObject {
       });
       if (had !== role) await this.save();
       this.sendSnapshot(ws);
+      const oldSide = roleOf(this.data, msg.prev);
+      if (role === 'spectator' && oldSide !== 'spectator' &&
+          !this.connectedIds(ws).has(msg.prev)) {
+        ws.serializeAttachment({ id: msg.id, recoveryOld: msg.prev });
+        const opponentId = this.data.seats[oldSide === 'w' ? 'b' : 'w'];
+        for (const peer of this.joinedSockets()) {
+          if (peer.deserializeAttachment().id === opponentId)
+            this.send(peer, { t: 'recovery_request', request: msg.id });
+        }
+      }
       this.broadcastPresence();
       return;
     }
@@ -126,6 +136,28 @@ export class Room extends DurableObject {
     const att = ws.deserializeAttachment();
     if (!att || !att.id) {
       this.send(ws, { t: 'error', code: 'not_joined' });
+      return;
+    }
+
+    if (msg.t === 'recovery_answer') {
+      const requester = this.joinedSockets().find(s => {
+        const a = s.deserializeAttachment();
+        return a.id === msg.request && a.recoveryOld;
+      });
+      if (!requester) return;
+      const a = requester.deserializeAttachment();
+      const oldSide = roleOf(this.data, a.recoveryOld);
+      if (oldSide === 'spectator' || roleOf(this.data, att.id) !== (oldSide === 'w' ? 'b' : 'w')) return;
+      if (msg.accept === true && !this.connectedIds(requester).has(a.recoveryOld) &&
+          approveRecovery(this.data, att.id, a.recoveryOld, a.id)) {
+        requester.serializeAttachment({ id: a.id });
+        await this.save();
+        for (const peer of this.joinedSockets()) this.sendSnapshot(peer);
+        this.broadcastPresence();
+      } else {
+        requester.serializeAttachment({ id: a.id });
+        this.send(requester, { t: 'recovery_denied' });
+      }
       return;
     }
 

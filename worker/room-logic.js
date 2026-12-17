@@ -43,14 +43,7 @@ export function join(data, id, want, opts = {}) {
   const existing = roleOf(data, id);
   if (existing !== 'spectator') return existing;
 
-  if (isValidId(prev) && prev !== id && !connected.has(prev)) {
-    const prevRole = roleOf(data, prev);
-    if (prevRole !== 'spectator') {
-      data.seats[prevRole] = id;
-      return prevRole;
-    }
-  }
-
+  // Không tự chuyển chỗ chỉ dựa vào id cũ.
   const free = ['w', 'b'].filter((s) => !data.seats[s]);
   if (free.length === 0) return 'spectator';
 
@@ -210,4 +203,12 @@ export function handle(data, role, msg) {
     default:
       return fail('unknown');
   }
+}
+
+export function approveRecovery(data, approverId, oldId, newId) {
+  const side = roleOf(data, oldId);
+  if (side === 'spectator' || roleOf(data, approverId) !== opp(side) ||
+      !isValidId(newId) || roleOf(data, newId) !== 'spectator') return false;
+  data.seats[side] = newId;
+  return true;
 }

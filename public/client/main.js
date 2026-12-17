@@ -770,6 +770,15 @@ function onNetMessage(m) {
     case 'state':
       loadSnapshot(m);
       break;
+    case 'recovery_request':
+      if (isSeated() && net) {
+        const accept = window.confirm('Có người xin lấy lại chỗ ngồi của đối thủ. Bạn có đồng ý không?');
+        net.send({ t: 'recovery_answer', request: m.request, accept });
+      }
+      break;
+    case 'recovery_denied':
+      toast('Đối thủ không đồng ý lấy lại chỗ', 4500);
+      break;
     case 'chat':
       onChat(m);
       break;

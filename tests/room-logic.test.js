@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, fromUCI, sq } from '../public/shared/chess.js';
-import { newRoomData, join, roleOf, snapshot, handle } from '../worker/room-logic.js';
+import { newRoomData, join, roleOf, snapshot, handle, approveRecovery } from '../worker/room-logic.js';
 
 const A = 'aaaaaaaa1';
 const B = 'bbbbbbbb2';
@@ -34,9 +34,11 @@ test('Vào lại cùng id thì giữ nguyên chỗ', () => {
   assert.equal(join(d, B, 'w'), 'b');
 });
 
-test('Mở bằng tab mới: lấy lại chỗ qua id cũ nếu id cũ không còn kết nối', () => {
+test('Lấy lại chỗ cần đối thủ đồng ý', () => {
   const d = twoPlayers();
-  assert.equal(join(d, C, 'any', { prev: A, connected: new Set([B]) }), 'w');
+  assert.equal(join(d, C, 'any', { prev: A, connected: new Set([B]) }), 'spectator');
+  assert.equal(approveRecovery(d, C, A, C), false);
+  assert.equal(approveRecovery(d, B, A, C), true);
   assert.equal(roleOf(d, A), 'spectator');
   assert.equal(roleOf(d, C), 'w');
 });
