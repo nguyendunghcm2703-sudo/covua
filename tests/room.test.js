@@ -126,11 +126,14 @@ test('Rớt mạng rồi vào lại bằng cùng id: giữ nguyên chỗ và th�
 test('Mở bằng tab mới sau khi mất kết nối: lấy lại chỗ qua id cũ', async () => {
   const env = await makeRoom();
   const a = await connect(env, ID_A, 'w');
-  await connect(env, ID_B);
+  const b = await connect(env, ID_B);
   env.ctx.sockets = env.ctx.sockets.filter((s) => s !== a);
   await env.room.webSocketClose(a, 1006);
 
   const a2 = await connect(env, ID_C, 'any', ID_A);
+  assert.equal(a2.last('state').you, 'spectator');
+  assert.equal(b.last('recovery_request').request, ID_C);
+  await send(env.room, b, { t: 'recovery_answer', request: ID_C, accept: true });
   assert.equal(a2.last('state').you, 'w');
 });
 
