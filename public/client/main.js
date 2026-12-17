@@ -56,6 +56,32 @@ let gotSnapshot = false;
 let toastTimer = null;
 let memId = null;
 
+const SAVE_KEY = 'covua3d.local.v1';
+function saveLocal() {
+  if (mode !== 'local') return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      moves: cur().history.map(h => h.uci), ai, flipped
+    }));
+  } catch (_) { /* storage unavailable */ }
+}
+function restoreLocal() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!data || !Array.isArray(data.moves) || data.moves.length > 2000) return false;
+    const restored = [createGame()];
+    for (const uci of data.moves) restored.push(applyMove(restored[restored.length - 1], fromUCI(uci)));
+    const a = data.ai;
+    if (a && (!['de','vua','kho'].includes(a.level) || !['w','b'].includes(a.human))) return false;
+    states = restored;
+    ai = a || null;
+    setFlip(!!data.flipped, false);
+    syncView(cur());
+    refresh();
+    if (ai) maybeAiMove();
+    return true;
+  } catch (_) { return false; }
+}
 const cur = () => states[states.length - 1];
 const sideName = (s) => (s === 'w' ? 'Trắng' : 'Đen');
 const opp = (s) => (s === 'w' ? 'b' : 'w');
@@ -409,6 +435,7 @@ function renderRoomInfo() {
 }
 
 function refresh() {
+  saveLocal();
   const s = cur();
   const res = currentResult();
   const checked = isInCheck(s, s.turn);
@@ -1263,7 +1290,9 @@ async function start() {
 
   // Mặc định là cờ hai người một máy. Link mời (?room=MÃ) đi qua bước nhập mã truy cập rồi vào phòng.
   const roomFromUrl = normalizeCode(new URLSearchParams(location.search).get('room'));
+  const savedLocal = (() => { try { return localStorage.getItem(SAVE_KEY); } catch (_) { return null; } })();
   startLocal();
+  if (savedLocal) { try { localStorage.setItem(SAVE_KEY, savedLocal); } catch (_) {} restoreLocal(); }
   if (validCode(roomFromUrl)) openRemote(roomFromUrl);
   else setUrlRoom(null);
 
