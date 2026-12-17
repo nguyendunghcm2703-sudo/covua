@@ -557,13 +557,8 @@ export function createView(container) {
     );
     raycaster.setFromCamera(ndc, camera);
     boardGroup.updateMatrixWorld(true);
-    const hits = raycaster.intersectObjects(pieceGroup.children, true);
-    if (hits.length) {
-      let o = hits[0].object;
-      while (o && o.parent !== pieceGroup) o = o.parent;
-      const i = meshes.indexOf(o);
-      if (i >= 0) return { row: rowOf(i), col: colOf(i) };
-    }
+    // Chọn theo ô trên mặt bàn, không theo hình chiếu của quân cao
+    // che ô phía sau khi nhìn nghiêng trên màn hình cảm ứng.
     if (!raycaster.ray.intersectPlane(plane, hit)) return null;
     const local = boardGroup.worldToLocal(hit.clone());
     return worldToCell(local.x, local.z);
