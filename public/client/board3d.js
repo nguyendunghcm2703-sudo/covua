@@ -100,47 +100,50 @@ export function createView(container) {
   // ---------- quân cờ ----------
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
+  // Chỉ theme Hiện đại dùng kim loại quý; theme Cổ điển giữ nguyên quân gỗ mun.
   function blackPieceFinish() {
-    // Cổ điển: gỗ mun nâu trầm, vecni mờ.
     if (activeTheme === 'wood') {
-      return { color: '#2E231F', roughness: 0.32, metalness: 0.08, envMapIntensity: 0.32, emissive: 0x000000 };
+      return { color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, envMapIntensity: PAL.blackEnvIntensity ?? 0.18, emissive: 0x000000 };
     }
-    // Hiện đại: vàng 18K–24K đánh bóng, dùng environment map để tạo phản xạ kim loại.
     return {
-      color: '#F5C84C',
-      roughness: 0.22,
-      metalness: 0.9,
-      envMapIntensity: 1.2,
+      color: PAL.blackPiece,
+      roughness: PAL.blackRoughness,
+      metalness: PAL.blackMetalness,
+      envMapIntensity: PAL.blackEnvIntensity ?? 1.05,
       emissive: 0x000000,
     };
   }
 
   const blackFinish = blackPieceFinish();
   const bodyMats = {
-    // Chất liệu quân trắng lấy trực tiếp từ bảng màu đang chọn.
+    // Chất liệu quân Trắng lấy từ bảng màu của theme đang chọn.
     w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
-    // Quân đen có chất liệu gỗ mun riêng trong theme Cổ điển.
+    // Chất liệu quân Đen dùng chung cho cả sáu loại mô hình.
     b: new THREE.MeshStandardMaterial({ ...blackFinish }),
   };
+  let studioEnv = null;
   try {
+    // RoomEnvironment tạo môi trường studio cục bộ; PMREM chuyển thành cubemap lọc sẵn cho PBR.
+    // Không cần tải HDRI ngoài mạng, tránh chặn ván cờ khi offline hoặc trên mobile.
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    bodyMats.b.envMap = env;
-    bodyMats.w.envMap = env;
-    // Mặt phẳng lớn (đỉnh Xe, mặt chấu) phản chiếu đúng một hướng nên dễ thành mảng trắng phẳng:
-    // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
-    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.7;
+    studioEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    bodyMats.b.envMap = studioEnv;
+    bodyMats.w.envMap = studioEnv;
+    // Bạc và vàng dùng cùng môi trường studio, với độ nhám riêng để giữ rõ chi tiết.
+    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 1.0;
     bodyMats.w.metalness = PAL.whiteMetalness;
     bodyMats.b.envMapIntensity = blackFinish.envMapIntensity;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
-    faceMat.envMap = env;
+    faceMat.envMap = studioEnv;
     faceMat.envMapIntensity = 0.1;
     bodyMats.b.metalness = blackFinish.metalness;
     bodyMats.b.emissive.set(blackFinish.emissive);
     pmrem.dispose();
   } catch (e) {
-    /* giữ vật liệu mặc định ở trên */
+    // Không có environment map: hạ metalness để quân vẫn giữ được màu thay vì tối đen.
+    bodyMats.w.metalness = 0.65;
+    bodyMats.b.metalness = 0.65;
   }
   const models = {}; // loại quân (p r n b q k) -> Object3D mẫu
   let loadedAll = false;
@@ -587,7 +590,7 @@ export function createView(container) {
     bodyMats.b.roughness = blackFinish.roughness;
     bodyMats.w.metalness = PAL.whiteMetalness;
     bodyMats.b.metalness = blackFinish.metalness;
-    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 0.45;
+    bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 1.0;
     bodyMats.b.envMapIntensity = blackFinish.envMapIntensity;
     bodyMats.b.emissive.set(blackFinish.emissive);
     bodyMats.w.needsUpdate = true;
@@ -653,6 +656,7 @@ export function createView(container) {
     scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
     });
+    studioEnv?.dispose();
     renderer.dispose();
     try {
       renderer.forceContextLoss();
