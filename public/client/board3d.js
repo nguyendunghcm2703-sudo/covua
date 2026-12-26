@@ -12,7 +12,7 @@ import { rowOf, colOf } from '../shared/chess.js';
 import { BOARD_W, BOARD_D, BOARD_H, cellToWorld, worldToCell } from './geometry.js';
 import { fitView } from './camera-fit.js';
 import { makeBoardTexture, makeTableTexture, makeTrayTexture } from './textures.js';
-import { PAL, activeTheme } from './palette.js';
+import { PAL } from './palette.js';
 import { TRAY_SCALE, layoutFor, traySlot, trayBase } from './tray.js';
 
 const SEAT_POLAR = (46 * Math.PI) / 180; // nhìn xiên ~44 độ so với mặt bàn
@@ -113,9 +113,9 @@ export function createView(container) {
 
   const blackFinish = blackPieceFinish();
   const bodyMats = {
-    // Chất liệu quân trắng lấy trực tiếp từ bảng màu đang chọn.
+    // Chất liệu bạc lấy trực tiếp từ bảng màu dùng chung.
     w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
-    // Quân đen có chất liệu gỗ mun riêng trong theme Cổ điển.
+    // Quân vàng dùng chung cho cả sáu loại mô hình.
     b: new THREE.MeshStandardMaterial({ ...blackFinish }),
   };
   let studioEnv = null;
@@ -126,14 +126,13 @@ export function createView(container) {
     studioEnv = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     bodyMats.b.envMap = studioEnv;
     bodyMats.w.envMap = studioEnv;
-    // Mặt phẳng lớn (đỉnh Xe, mặt chấu) phản chiếu đúng một hướng nên dễ thành mảng trắng phẳng:
-    // độ nhám 0.30 làm mờ phản chiếu, cường độ môi trường vừa phải để không cháy sáng.
+    // Bạc và vàng dùng cùng môi trường studio, với độ nhám riêng để giữ rõ chi tiết.
     bodyMats.w.envMapIntensity = PAL.whiteEnvIntensity ?? 1.0;
     bodyMats.w.metalness = PAL.whiteMetalness;
     bodyMats.b.envMapIntensity = blackFinish.envMapIntensity;
     // mặt bàn cờ: phản chiếu rất nhẹ để vân gỗ có cảm giác được đánh bóng (không đổi màu, hoa văn)
     faceMat.roughness = 0.5;
-    faceMat.envMap = env;
+    faceMat.envMap = studioEnv;
     faceMat.envMapIntensity = 0.1;
     bodyMats.b.metalness = blackFinish.metalness;
     bodyMats.b.emissive.set(blackFinish.emissive);
