@@ -100,8 +100,11 @@ export function createView(container) {
   // ---------- quân cờ ----------
   // Mỗi loại quân là một file GLB (tải một lần, nhân bản cho từng quân). Chưa tải xong hoặc tải lỗi thì
   // dùng quân dự phòng dựng bằng hình tròn xoay để ván vẫn chơi được.
-  // Quân Đen dùng vàng 18K; thông số lấy từ palette để cả sáu mô hình và quân dự phòng đồng nhất.
+  // Chỉ theme Hiện đại dùng kim loại quý; theme Cổ điển giữ nguyên quân gỗ mun.
   function blackPieceFinish() {
+    if (activeTheme === 'wood') {
+      return { color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, envMapIntensity: PAL.blackEnvIntensity ?? 0.18, emissive: 0x000000 };
+    }
     return {
       color: PAL.blackPiece,
       roughness: PAL.blackRoughness,
@@ -113,9 +116,9 @@ export function createView(container) {
 
   const blackFinish = blackPieceFinish();
   const bodyMats = {
-    // Chất liệu bạc lấy trực tiếp từ bảng màu dùng chung.
+    // Chất liệu quân Trắng lấy từ bảng màu của theme đang chọn.
     w: new THREE.MeshStandardMaterial({ color: PAL.whitePiece, roughness: PAL.whiteRoughness, metalness: PAL.whiteMetalness }),
-    // Quân vàng dùng chung cho cả sáu loại mô hình.
+    // Chất liệu quân Đen dùng chung cho cả sáu loại mô hình.
     b: new THREE.MeshStandardMaterial({ ...blackFinish }),
   };
   let studioEnv = null;
