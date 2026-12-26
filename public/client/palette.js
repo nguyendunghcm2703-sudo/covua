@@ -10,9 +10,9 @@ export const THEMES = {
   wood: {
     background: '#2b211a', tableBase: '#59402f', tableGrain: 'rgba(20,10,5,A)', slab: '#553824',
     light: '#e8ddc8', dark: '#74503f', boardGrain: 'rgba(75,42,22,A)', frame: '#493020', label: '#e8ddc8',
-    whitePiece: '#E8ECEF', blackPiece: '#D4AF37', trayBase: '#684832', trayGrain: 'rgba(18,9,4,A)',
-    whiteMetalness: 1.0, blackMetalness: 1.0, whiteRoughness: 0.20, blackRoughness: 0.22,
-    whiteEnvIntensity: 1.0, blackEnvIntensity: 1.05,
+    whitePiece: '#e8dfcc', blackPiece: '#40312a', trayBase: '#684832', trayGrain: 'rgba(18,9,4,A)',
+    whiteMetalness: 0, blackMetalness: 0, whiteRoughness: 0.72, blackRoughness: 0.78,
+    whiteEnvIntensity: 0.24, blackEnvIntensity: 0.18,
   },
 };
 
