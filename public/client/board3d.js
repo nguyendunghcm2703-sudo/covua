@@ -103,7 +103,8 @@ export function createView(container) {
   // Chỉ theme Hiện đại dùng kim loại quý; theme Cổ điển giữ nguyên quân gỗ mun.
   function blackPieceFinish() {
     if (activeTheme === 'wood') {
-      return { color: PAL.blackPiece, roughness: PAL.blackRoughness, metalness: PAL.blackMetalness, envMapIntensity: PAL.blackEnvIntensity ?? 0.18, emissive: 0x000000 };
+      // Giữ nguyên chất liệu quân Đen Cổ điển của phiên bản trước.
+      return { color: '#2E231F', roughness: 0.32, metalness: 0.08, envMapIntensity: 0.32, emissive: 0x000000 };
     }
     return {
       color: PAL.blackPiece,
@@ -141,9 +142,12 @@ export function createView(container) {
     bodyMats.b.emissive.set(blackFinish.emissive);
     pmrem.dispose();
   } catch (e) {
-    // Không có environment map: hạ metalness để quân vẫn giữ được màu thay vì tối đen.
-    bodyMats.w.metalness = 0.65;
-    bodyMats.b.metalness = 0.65;
+    // Chỉ hạ metalness khi theme Hiện đại không tạo được environment map.
+    // Theme Cổ điển giữ nguyên chất liệu gỗ của phiên bản trước.
+    if (activeTheme !== 'wood') {
+      bodyMats.w.metalness = 0.65;
+      bodyMats.b.metalness = 0.65;
+    }
   }
   const models = {}; // loại quân (p r n b q k) -> Object3D mẫu
   let loadedAll = false;
