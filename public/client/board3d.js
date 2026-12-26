@@ -12,7 +12,7 @@ import { rowOf, colOf } from '../shared/chess.js';
 import { BOARD_W, BOARD_D, BOARD_H, cellToWorld, worldToCell } from './geometry.js';
 import { fitView } from './camera-fit.js';
 import { makeBoardTexture, makeTableTexture, makeTrayTexture } from './textures.js';
-import { PAL } from './palette.js';
+import { PAL, activeTheme } from './palette.js';
 import { TRAY_SCALE, layoutFor, traySlot, trayBase } from './tray.js';
 
 const SEAT_POLAR = (46 * Math.PI) / 180; // nhìn xiên ~44 độ so với mặt bàn
